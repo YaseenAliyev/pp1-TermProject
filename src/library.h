@@ -1,9 +1,6 @@
-#ifndef LIBRARY_H
-#define LIBRARY_H
-
 #include <stddef.h>
 
-typedef enum Genre{
+typedef enum Genre{ // Genres of books
   FICTION,
   SCIENCE,
   HISTORY,
@@ -11,45 +8,60 @@ typedef enum Genre{
 } genre_t;
 
 
-typedef enum LibraryItemKind{
+typedef enum Capacity{ // Capacity of the CDs
+  SMALL,
+  MEDIUM,
+  LARGE
+} capacity_t;
+
+typedef struct Book{
+  char title[50];
+  char author[50];
+  int year;
+  int id;
+  genre_t genre;
+} book_t;
+
+
+typedef struct CD{
+  char title[50];
+  char author[50];
+  int year;
+  int id;
+  capacity_t capacity;
+} cd_t;
+
+
+typedef struct Magazine{
+  char *title;
+  int year;
+  int id;
+} magazine_t;
+
+
+typedef enum ItemType{
   BOOK,
   CD,
   MAGAZINE
 } libraryitem_kind_t;
 
-
-typedef struct Date{
-  int day;
-  int month;
-  int year; // this year is publication
-} date_t;
-
-typedef enum Status{
-  AVAILABLE,
-  BORROWED
-} status_t;
-
-typedef struct LibraryItemData{
-  int id;
-  char title[50];
-  char author[100];
-  genre_t genre;
-  int year;
-  status_t status;
-  date_t date_added;
+typedef union ItemData{
+  book_t book;
+  cd_t cd;
+  magazine_t magazine;
 } libraryitem_data_t;
 
-
-typedef struct LibraryItem{
-  libraryitem_data_t data;
+typedef struct Libraryitem{
   libraryitem_kind_t kind;
+  libraryitem_data_t data;
 } libraryitem_t;
 
-typedef struct Inventory{
-  
 
+typedef struct Member{
+  char *name;
+  int id;
+  int age;
+  bool isVIP;
+} member_t;
 
-} inventory_t;
-
-
-#endif
+libraryitem_t *new_book(char *title, char *author, int year, int id, genre_t genre);
