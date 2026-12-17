@@ -1,16 +1,109 @@
-#include "library.h"
 #include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
+#include <ctype.h>
+#include "library.h"
 
-libraryitem_t *new_book(char *title, char *author, int year, int id, genre_t genre){
-  libraryitem_t *book = malloc(sizeof(libraryitem_t)); // allocate space for our library item
+void fgets_fix(char *str) {
+  str[strlen(str)-1] = '\0';
+}
+
+char *genre_string(int genre){
+  switch(genre){
+    case 0:
+      return "Fiction";
+      break;
+    case 1:
+      return "Science";
+      break;
+    case 2:
+      return "Horror";
+      break;
+    case 3:
+      return "Technology";
+      break;
+    case 4:
+      return "History";
+      break;
+    default:
+      return "Unknown";
+      break;
+  }
+}
+
+char *status_string(int status){
+  switch(status){
+    case 0:
+      return "Available";
+      break;
+    case 1:
+      return "Borrowed";
+      break;
+    default:
+      return "Unknown";
+  }
+}
+
+void new_book(){
+  book_t Book;
+  FILE *fp = fopen("library.txt", "ab");
+  if(fp == NULL){
+    printf("Couldn't create/append to file library.txt\n");
+    return;
+  }
+  int user_int = 0;
+  printf("Enter the title of the book: ");
+  fgets(Book.title, 100, stdin);
+  fgets_fix(Book.title);
+  printf("Enter the author of the book: ");
+  fgets(Book.author, 100, stdin);
+  fgets_fix(Book.author);
+  printf("Enter the ID of the book: ");
+  scanf("%d", &Book.id);
+  printf("Enter the year of the book: ");
+  scanf("%d", &Book.year);
+  getchar();
+  Book.status = AVAILABLE;
+  printf("Enter the genre of the book:");
+  scanf("%d", &user_int);
+  getchar();
+  Book.genre = user_int;
+
+  fwrite(&Book, sizeof(book_t), 1, fp);
+  fclose(fp);
+}
+
+void display_books(){
+  book_t Book;
+  FILE *fp = fopen("library.txt", "rb");
+  if(fp == NULL){
+    printf("Couldn't open/read file library.txt\n");
+    return;
+  }
+  while(fread(&Book, sizeof(book_t), 1, fp)){
+    printf("====================\n");
+    printf("Title: %s\nAuthor: %s\nGenre: %s \nID: %d\nRelease Year: %d\nStatus: %s\n", Book.title, Book.author, genre_string(Book.genre), Book.id, Book.year, status_string(Book.status));
+    printf("====================\n");
+    printf("\n");
+  }
+
+
+  fclose(fp);
+}
+
+book_t *new_book_cli(char title[LEN], char author[LEN], int id, int year, status_e status, genre_e genre){
   if(title == NULL || author == NULL){ // if it is NULL, return NULL
     return NULL;
   }
+  book_t *book = malloc(sizeof(book_t)); // allocate space for our library item
+  if(book == NULL){
+    return NULL;
+  }
+
+  FILE *fp = fopen("library.txt", "ab");
   if(book == NULL){ // if it is NULL, return NULL
     return NULL;
   }
-  book->kind = BOOK; 
   
   size_t lengthTitle = strlen(title) + 1;
   size_t lengthAuthor = strlen(author) + 1;
@@ -32,70 +125,19 @@ libraryitem_t *new_book(char *title, char *author, int year, int id, genre_t gen
   }
 
   strcpy(new_author, author);
-
-  book->data.book = (book_t){
-    .title = *new_title,
-    .author = *new_author,
-    .year = year,
-    .id = id,
-    .genre = genre};
-
-  return book;  
-}
-
-
-libraryitem_t *new_cd(char *title, char *author, int year, int id,capacity_t capacity){
-  libraryitem_t *cd = malloc(sizeof(libraryitem_t));
-  if(cd == NULL){
-    return NULL;
-  }
-
-  size_t lengthTitle = strlen(title) + 1;
-  size_t lengthAuthor = strlen(author) + 1;
-
-
-  char *new_title = malloc(lengthTitle);
-  if(new_title == NULL){
-    free(cd);
-    return NULL;
-  }
-
-  strcpy(new_title, title);
+  strcpy(book->title, title);
+  strcpy(book->author, author);
+  book->id = id;
+  book->year = year;
+  book->status = status;
+  book->genre = genre;
   
-  char *new_author = malloc(lengthAuthor);
-  if(new_author == NULL){
-    free(cd);
-    free(new_title);
-    return NULL;
-  }
-
-  strcpy(new_author, author);
-
-
-
-  cd->kind = CD;
-  cd->data.cd = (cd_t){
-    .title = new_title,
-    .author = new_author,
-    .year = year,
-    .id = id,
-    .capacity = capacity};
-
-  return cd;
+  fwrite(book,sizeof(book_t), 1,fp);
+  fclose(fp);
+  
+  printf("Successfully Saved Book!\n");
+  return book;
 }
 
-libraryitem_t *new_magazine(char *title, int year, int id){
-  libraryitem_t *magazine = malloc(sizeof(libraryitem_t));
-  if(magazine == NULL){
-    return NULL;
-  }
 
-  magazine->kind = MAGAZINE;
-  magazine->data.magazine = (magazine_t){
-    .title = title,
-    .year = year,
-    .id = id
-  };
 
-  return magazine;
-}
