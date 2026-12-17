@@ -139,5 +139,8 @@ book_t *new_book_cli(char title[LEN], char author[LEN], int id, int year, status
   return book;
 }
 
-
-
+void delete_all(){
+  FILE *fp = fopen("library.txt", "w");
+  fputc('\n', stdout);
+  fclose(fp);
+}

@@ -33,6 +33,6 @@ typedef struct Book{
 void new_book();
 void display_books();
 book_t *new_book_cli(char title[LEN], char author[LEN], int id, int year, status_e status, genre_e genre);
-
+void delete_all();
 
 #endif LIBRARY
