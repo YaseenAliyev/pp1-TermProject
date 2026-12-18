@@ -5,6 +5,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+
+void clearScreen() {
+    printf("\033[H\033[2J\033[3J");
+    fflush(stdout);
+}
+
 void main_menu(){
   int user;
   clearScreen();
@@ -55,7 +61,13 @@ void extras_menu(){
   
     switch(user){
      case 1:
-      delete_all();
+      char choice;
+      printf("Are you sure?(y/n)\n");
+      getchar();
+      scanf("%c", &choice);
+      if(choice == 'y'){
+        delete_all();
+      }
       isActive = 0;
       break;
     case 2:
@@ -68,8 +80,3 @@ void extras_menu(){
   }
 }
 
-void clearScreen() {
-    // \033[H moves cursor to top-left, \033[2J clears screen, \033[3J clears scrollback
-    printf("\033[H\033[2J\033[3J");
-    fflush(stdout);
-}
