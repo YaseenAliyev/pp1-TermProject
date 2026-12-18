@@ -2,36 +2,12 @@
 #include <stdlib.h>
 #include <string.h>
 #include "library.h"
+#include "input.h"
 
 int main(int argc, char **argv){
   if(argc == 1){
-    int user;
-    printf("📚Welcome To The Library Management System!📚\n");
-    while(true){
-     printf("\nChoose one of the actions: \n1.Create a new book\n2.Display Books\n4.Extra\n5.Exit\n");
-      scanf("%d", &user);
-      getchar();
-      switch(user){
-       case 1:
-          new_book();
-         break;
-        case 2:
-          display_books();
-          break;
-        case 3:
-          break;
-        case 4:
-          break;
-        case 5:
-          exit(0);
-          break;
-        default:
-         printf("Wrong input!\n");
-          break;
-      }
-    } 
+    main_menu();
   }
-
   if(strcmp(argv[1], "book") == 0 && argv[2] != NULL && argv[3] == NULL){
     book_t *book = new_book_cli(argv[2], "Unknown", 0, 0, 0, 0);
   }else if(argv[3] != NULL && argv[4] == NULL){
@@ -54,7 +30,7 @@ int main(int argc, char **argv){
     display_books();
     return 0;
   }
-  if(strcmp(argv[1], "delete") == 0){
+  if(strcmp(argv[1], "deleteall") == 0){
     char user;
     printf("Are you sure?(y/n)\n");
     scanf("%c", &user);
